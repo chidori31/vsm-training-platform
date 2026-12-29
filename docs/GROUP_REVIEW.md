@@ -6,6 +6,8 @@ can compare participants in that assignment and discuss an action with its autho
 
 [Local setup in Russian](../README.md#3-быстрый-запуск-для-жюри) · [Guide in Russian](TRAINING_GUIDE.md#учебная-группа)
 
+**[Whose attempts are ready for review?](https://chidori31.github.io/chidori31/vsm/#roster-complete)** Four participants have finished. [Participants 03 and 06](https://chidori31.github.io/chidori31/vsm/#roster-waiting) have yet to start and have no score. This example keeps the full fictional roster visible for comparison. The instructor dashboard hides rows outside the filter.
+
 ![Eight fictional participants, four completed, two active and two yet to start.](screenshots/group.png)
 
 ## Follow an assignment
