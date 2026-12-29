@@ -9,7 +9,8 @@ import {
 } from "./storage";
 import { check, object, text as validateText } from "./contracts";
 import { friendlyError } from "../runner/api";
-import { clock, metricNames } from "../simulation/contracts";
+import { clock } from "../simulation/contracts";
+import { Roster, type RosterFilter } from "./Roster";
 import {
   parseAssignment,
   parseAssignments,
@@ -195,10 +196,16 @@ function AssignmentResults({
   read,
   id,
   onReview,
+  onRefresh,
+  filter,
+  change,
 }: {
   read: ReadResource;
   id: string;
   onReview: (id: string) => void;
+  onRefresh: () => void;
+  filter: RosterFilter;
+  change: (filter: RosterFilter) => void;
 }) {
   const result = useResource(
     read,
@@ -212,55 +219,29 @@ function AssignmentResults({
         <>
           <div className="staff-toolbar">
             <h2>{result.value.title}</h2>
-            <button onClick={result.reload}>Обновить результаты</button>
+            <button
+              onClick={() => {
+                result.reload();
+                onRefresh();
+              }}
+            >
+              Обновить результаты
+            </button>
           </div>
           <p className="quiet-note">
             Одинаковые версия кейса, режим и условия. Сравнивайте участников
             этого назначения.
           </p>
-          <div className="training-table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Участник</th>
-                  <th>Состояние</th>
-                  {Object.entries(metricNames).map(([id, title]) => (
-                    <th key={id}>{title}</th>
-                  ))}
-                  <th>Разбор</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.value.members.map((m) => (
-                  <tr key={m.employee_id}>
-                    <td>{m.display_name}</td>
-                    <td>
-                      {m.status === "completed"
-                        ? "Завершено"
-                        : m.status === "active"
-                          ? "В процессе"
-                          : "Не начато"}
-                    </td>
-                    {Object.keys(metricNames).map((id) => (
-                      <td key={id}>
-                        {m.metrics?.[id as keyof typeof m.metrics] ?? "—"}
-                      </td>
-                    ))}
-                    <td>
-                      {m.run_id && m.status === "completed" ? (
-                        <button onClick={() => onReview(m.run_id!)}>
-                          Разобрать
-                        </button>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Roster
+            members={result.value.members}
+            filter={filter}
+            change={change}
+            onReview={onReview}
+          />
           <h3>Где группе было трудно</h3>
+          <p className="quiet-note">
+            Здесь учтена вся группа независимо от фильтров таблицы.
+          </p>
           {result.value.difficulties.length ? (
             <ul>
               {result.value.difficulties.map((d, n) => (
@@ -294,6 +275,14 @@ export function InstructorPanel({
     parseAssignments,
   );
   const [selected, setSelected] = useState<string | null>(null);
+  const [filter, setFilter] = useState<RosterFilter>({
+    query: "",
+    state: "all",
+  });
+  function changeAssignment(id: string | null) {
+    setSelected(id);
+    setFilter({ query: "", state: "all" });
+  }
   const [runId, setRunId] = useState<string | null>(null);
   const [draft, setDraft] = useSessionDraft(
     "assignment",
@@ -338,7 +327,7 @@ export function InstructorPanel({
             void command
               .send("/training/assignments", { title: title.trim(), mode })
               .then(() => {
-                setSelected(null);
+                changeAssignment(null);
                 assignments.reload();
               })
               .catch(() => {});
@@ -383,7 +372,7 @@ export function InstructorPanel({
             <select
               aria-label="Назначение группы"
               value={assignmentId}
-              onChange={(e) => setSelected(e.target.value)}
+              onChange={(e) => changeAssignment(e.target.value)}
             >
               {assignments.value.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -399,6 +388,12 @@ export function InstructorPanel({
               read={read}
               id={assignmentId}
               onReview={setRunId}
+              filter={filter}
+              change={setFilter}
+              onRefresh={() => {
+                setSelected(assignmentId);
+                assignments.reload();
+              }}
             />
           )}
         </>

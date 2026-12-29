@@ -534,6 +534,224 @@
   flex-wrap: wrap;
   margin: 18px 0;
 }
+.training-staff .staff-toolbar > select,
+.training-staff .staff-toolbar > h2 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.roster {
+  container-type: inline-size;
+  min-width: 0;
+  margin: 24px 0 34px;
+}
+.roster-controls,
+.roster-states,
+.roster-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.roster-controls {
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+}
+.roster-controls label {
+  flex: 1 1 210px;
+  max-width: 320px;
+  min-width: 0;
+  color: #414952;
+  font-weight: 600;
+}
+.roster-controls input[type="search"] {
+  height: 44px;
+  font-size: 16px;
+  font-weight: 400;
+  border-color: #848d96;
+}
+.roster-states button {
+  min-height: 44px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #292f37;
+  border-color: #949ca4;
+}
+.roster-states button strong {
+  font-variant-numeric: tabular-nums;
+  color: #515c67;
+}
+.roster-states button:hover,
+.roster-action button:hover {
+  border-color: #353d44;
+  background: #ebeff3;
+}
+.roster-states button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px #cf2735;
+  background: #252c33;
+  border-color: #252c33;
+  color: #fff;
+}
+.roster-states button[aria-pressed="true"] strong {
+  color: inherit;
+}
+.roster-meta {
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 12px 0 4px;
+  font-size: 14px;
+  color: #47515b;
+}
+.roster-meta p {
+  margin: 0;
+}
+.roster-meta button {
+  color: #a51b26;
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.roster .training-table-scroll {
+  background: white;
+  border-block: 1px solid #d6dade;
+}
+.roster table {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.roster thead th {
+  background: #edf0f2;
+  color: #485461;
+}
+.roster tbody th {
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  min-width: 115px;
+  max-width: 240px;
+  color: #202328;
+}
+.roster-state {
+  white-space: nowrap;
+  font-weight: 600;
+  color: #515a66;
+}
+.roster-state[data-state="completed"] {
+  color: #116044;
+}
+.roster-state[data-state="active"] {
+  color: #8e4a06;
+}
+.roster-score {
+  font-size: 15px;
+}
+.roster-pending {
+  color: #59636d;
+  font-size: 14px;
+}
+.roster-score span {
+  display: none;
+}
+.roster .roster-action button {
+  padding: 9px 12px;
+  color: #202328;
+  border-color: #828b95;
+}
+.roster tbody tr:hover {
+  background: #f7f9fa;
+}
+.roster tbody tr:last-child > * {
+  border-bottom: none;
+}
+@container (max-width: 930px) {
+  .roster-controls label {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .roster .training-table-scroll {
+    border: 0;
+    background: none;
+  }
+  .roster table,
+  .roster tbody,
+  .roster tr {
+    display: block;
+  }
+  .roster thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .roster tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 12px;
+  }
+  .roster tbody tr {
+    background: #fff;
+    border: 1px solid #d6dade;
+    padding: 16px;
+  }
+  .roster tbody th,
+  .roster tbody td {
+    display: block;
+    max-width: none;
+    padding: 0;
+    border: none;
+  }
+  .roster tbody th {
+    font-size: 17px;
+  }
+  .roster tbody .roster-state {
+    margin: 6px 0 14px;
+  }
+  .roster tbody .roster-score {
+    display: flex;
+    padding: 7px 0;
+    justify-content: space-between;
+    border-top: 1px solid #e8eaed;
+  }
+  .roster-score span {
+    display: inline;
+    color: #454f5b;
+    font-size: 14px;
+  }
+  .roster tbody .roster-action:not(:has(button)) {
+    display: none;
+  }
+  .roster-action button {
+    width: 100%;
+    margin-top: 10px;
+    min-height: 42px;
+  }
+}
+@container (max-width: 590px) {
+  .roster-states {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roster-states button {
+    padding: 10px 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@container (max-width: 260px) {
+  .roster-states {
+    grid-template-columns: 1fr;
+  }
+}
 .training-staff .staff-version-list {
   list-style: none;
   padding: 0;

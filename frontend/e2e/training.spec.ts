@@ -353,6 +353,11 @@ test("staff: server roles, content publication and real group assignment", async
   await page
     .getByRole("combobox", { name: "Назначение группы" })
     .selectOption(assigned.id);
+  const search = page.getByRole("searchbox", { name: "Поиск участника" });
+  await search.fill("01 ПРОВОДНИК");
+  const completed = page.getByRole("button", { name: /^Завершено \d+$/ });
+  await completed.click();
+  await expect(page.getByRole("button", { name: "Разобрать" })).toHaveCount(1);
   await page
     .getByRole("row")
     .filter({ hasText: "Учебный проводник 01" })
@@ -367,6 +372,12 @@ test("staff: server roles, content publication and real group assignment", async
   await expect(
     page.locator("blockquote").filter({ hasText: "Оборудование подготовлено" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: /К учебной группе/ }).click();
+  await expect(search).toHaveValue("01 ПРОВОДНИК");
+  await expect(completed).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Сбросить фильтры" }).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
   await switchTo("demo-employee");
   await expect(
     page
