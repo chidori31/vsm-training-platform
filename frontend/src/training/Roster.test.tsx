@@ -96,12 +96,15 @@ describe("assignment roster", () => {
     fireEvent.change(await search(), { target: { value: "Алёна" } });
     fireEvent.click(button(/Завершено 1/));
     fireEvent.click(button(/^Разобрать$/));
-    await screen.findByRole("heading", { name: "Разбор участника" });
+    expect(
+      await screen.findByRole("heading", { name: "Разбор участника" }),
+    ).toHaveFocus();
     expect(read.mock.calls.map(([url]) => url)).toContain(
       "/training/instructor/runs/run-1",
     );
     fireEvent.click(button(/К учебной группе/));
     expect(await search()).toHaveValue("Алёна");
+    expect(button(/^Разобрать$/)).toHaveFocus();
     expect(button(/Завершено 1/)).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByText("Алёна Минаева")).not.toBeInTheDocument();
     fireEvent.click(button(/В процессе 1/));
@@ -109,6 +112,36 @@ describe("assignment roster", () => {
       screen.queryByRole("button", { name: "Разобрать" }),
     ).not.toBeInTheDocument();
     expect(write).not.toHaveBeenCalled();
+  });
+
+  it("returns to the same attempt after rows move and uses search if the attempt disappears", async () => {
+    const first = member("Алина", "completed", "1");
+    const second = member("Михаил", "completed", "2");
+    const { replace } = setup([first, second]);
+    const review = () =>
+      within(screen.getByRole("row", { name: /Михаил/ })).getByRole("button");
+    await search();
+    fireEvent.click(review());
+    replace([second, first]);
+    fireEvent.click(button(/К учебной группе/));
+    await search();
+    expect(review()).toHaveFocus();
+    fireEvent.click(review());
+    replace([first]);
+    fireEvent.click(button(/К учебной группе/));
+    expect(await search()).toHaveFocus();
+    expect(button(/^Разобрать$/)).not.toHaveFocus();
+  });
+
+  it("leaves focus with an instructor who moved on before results loaded", async () => {
+    setup();
+    await search();
+    fireEvent.click(button(/^Разобрать$/));
+    fireEvent.click(button(/К учебной группе/));
+    const select = screen.getByRole("combobox", { name: "Назначение группы" });
+    select.focus();
+    await search();
+    expect(select).toHaveFocus();
   });
 
   it("recalculates counts after refresh and resets filters for another assignment", async () => {

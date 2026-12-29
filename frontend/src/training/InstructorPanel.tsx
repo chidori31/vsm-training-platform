@@ -1,4 +1,10 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ReadResource } from "../career/contracts";
 import type { WriteResource } from "../shift/contracts";
 import {
@@ -75,6 +81,10 @@ function RunReview({
   runId: string;
   onBack: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    heading.current?.focus();
+  }, []);
   const report = useResource(
     read,
     `/training/instructor/runs/${encodeURIComponent(runId)}`,
@@ -106,7 +116,9 @@ function RunReview({
   return (
     <section className="training-staff">
       <button onClick={onBack}>← К учебной группе</button>
-      <h1>Разбор участника</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        Разбор участника
+      </h1>
       <ResourceError message={report.error} retry={report.reload} />
       {report.value ? (
         <>
@@ -196,6 +208,7 @@ function AssignmentResults({
   read,
   id,
   onReview,
+  returnTo,
   onRefresh,
   filter,
   change,
@@ -203,6 +216,7 @@ function AssignmentResults({
   read: ReadResource;
   id: string;
   onReview: (id: string) => void;
+  returnTo: string | null;
   onRefresh: () => void;
   filter: RosterFilter;
   change: (filter: RosterFilter) => void;
@@ -237,6 +251,7 @@ function AssignmentResults({
             filter={filter}
             change={change}
             onReview={onReview}
+            returnTo={returnTo}
           />
           <h3>Где группе было трудно</h3>
           <p className="quiet-note">
@@ -279,11 +294,14 @@ export function InstructorPanel({
     query: "",
     state: "all",
   });
+  const [review, setReview] = useState<{ runId: string; open: boolean } | null>(
+    null,
+  );
   function changeAssignment(id: string | null) {
     setSelected(id);
     setFilter({ query: "", state: "all" });
+    setReview(null);
   }
-  const [runId, setRunId] = useState<string | null>(null);
   const [draft, setDraft] = useSessionDraft(
     "assignment",
     { title: "Практика учебной бригады", mode: "work" as "work" | "demo" },
@@ -299,14 +317,14 @@ export function InstructorPanel({
   const setTitle = (title: string) => setDraft({ ...draft, title });
   const setMode = (mode: "work" | "demo") => setDraft({ ...draft, mode });
   const command = useMutation(write);
-  if (runId)
+  if (review?.open)
     return (
       <RunReview
-        key={runId}
+        key={review.runId}
         read={read}
         write={write}
-        runId={runId}
-        onBack={() => setRunId(null)}
+        runId={review.runId}
+        onBack={() => setReview({ ...review, open: false })}
       />
     );
   const assignmentId = selected ?? assignments.value?.[0]?.id;
@@ -387,7 +405,8 @@ export function InstructorPanel({
               key={assignmentId}
               read={read}
               id={assignmentId}
-              onReview={setRunId}
+              onReview={(runId) => setReview({ runId, open: true })}
+              returnTo={review?.runId ?? null}
               filter={filter}
               change={setFilter}
               onRefresh={() => {

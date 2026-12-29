@@ -358,11 +358,19 @@ test("staff: server roles, content publication and real group assignment", async
   const completed = page.getByRole("button", { name: /^Завершено \d+$/ });
   await completed.click();
   await expect(page.getByRole("button", { name: "Разобрать" })).toHaveCount(1);
-  await page
+  const review = page
     .getByRole("row")
     .filter({ hasText: "Учебный проводник 01" })
-    .getByRole("button", { name: "Разобрать" })
-    .click();
+    .getByRole("button", { name: "Разобрать" });
+  await review.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Разбор участника" }),
+  ).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    page.getByRole("button", { name: /К учебной группе/ }),
+  ).toBeFocused();
   await page
     .getByRole("textbox", { name: "Комментарий инструктора" })
     .fill(
@@ -374,6 +382,7 @@ test("staff: server roles, content publication and real group assignment", async
   ).toBeVisible();
   await page.getByRole("button", { name: /К учебной группе/ }).click();
   await expect(search).toHaveValue("01 ПРОВОДНИК");
+  await expect(review).toBeFocused();
   await expect(completed).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Сбросить фильтры" }).click();
   await expect(search).toBeFocused();

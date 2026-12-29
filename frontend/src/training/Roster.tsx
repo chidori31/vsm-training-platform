@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { metricNames } from "../simulation/contracts";
 import type { AssignmentDetail } from "./contracts";
 
@@ -32,14 +32,23 @@ export function Roster({
   filter,
   change,
   onReview,
+  returnTo,
 }: {
   members: Members;
   filter: RosterFilter;
   change: (filter: RosterFilter) => void;
   onReview: (runId: string) => void;
+  returnTo: string | null;
 }) {
   const nameId = useId();
   const search = useRef<HTMLInputElement>(null);
+  const reviewed = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    // The roster reloads on return. Respect focus moved during the request.
+    if (returnTo && document.activeElement === document.body) {
+      (reviewed.current ?? search.current)?.focus();
+    }
+  }, [returnTo]);
   const words = normalize(filter.query).split(/\s+/).filter(Boolean);
   const totals = {
     all: members.length,
@@ -164,6 +173,7 @@ export function Roster({
                       {runId && state === "completed" ? (
                         <button
                           type="button"
+                          ref={runId === returnTo ? reviewed : undefined}
                           aria-describedby={id}
                           onClick={() => onReview(runId)}
                         >

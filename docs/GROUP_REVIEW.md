@@ -23,6 +23,10 @@ can compare participants in that assignment and discuss an action with its autho
    feedback. Returning to the group keeps the filters. Switching to another
    assignment resets them.
 
+Press **Enter** on **Разобрать** to focus the review heading. From there,
+**Shift+Tab** and **Enter** take you back to the same attempt, even if the rows
+have moved. If the attempt is no longer visible, focus moves to the search box.
+
 The browser filters existing rows in memory. The search terms are not stored
 in the URL or browser storage, or sent to the server. **Обновить результаты**
 reloads the assignment and its counts. The difficulty summary always describes
